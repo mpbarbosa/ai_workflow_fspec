@@ -1,0 +1,411 @@
+# AI Workflow Automation Configuration
+# Project: ai_workflow_fspec
+
+project:
+  name: "ai_workflow_fspec"
+  type: "documentation-specification"
+  description: "Language-agnostic functional specification for the AI-assisted workflow programming model"
+  kind: "generic"
+  version: "1.0.1"
+
+tech_stack:
+  primary_language: "markdown"
+  secondary_languages: []
+  build_system: "none"
+  test_framework: "none"
+  test_command: ""
+  lint_command: ""            # markdownlint handled by step_13
+
+structure:
+  source_dirs:
+    - docs
+  test_dirs: []
+  docs_dirs:
+    - docs
+
+# ============================================================================
+# AI PERSONAS
+# ============================================================================
+# Personas selected for this project (pure markdown specification, no code,
+# no tests, no package manager, no UI, no AWS).
+#
+# ENABLED — matched to this project's nature:
+#   documentation_expert    — core work: maintaining and validating spec documents
+#   technical_writer        — authoring and improving spec quality, markdown linting
+#   prompt_engineer         — ai_prompt_contract.md is a core deliverable; Step 14
+#                             directly audits prompt hygiene rules in the specs
+#   architecture_reviewer   — step_contract.md defines execution architecture and
+#                             data shapes — needs a structural lens
+#   git_specialist          — distributed as a git submodule (.workflow_fspec/)
+#
+# DISABLED — not applicable (no code, no tests, no deps, no UI, no cloud):
+#   test_engineer           — no test suite
+#   code_quality_analyst    — no source code to review
+#   dependency_analyst      — no package manager
+#   typescript_reviewer     — no TypeScript
+#   async_performance_engineer — no code
+#   devops_engineer         — no config files or CI pipeline in this repo
+#   ux_analyst              — no UI/web frontend
+#   accessibility_expert    — no HTML/CSS layer
+#   aws_serverless_engineer — no AWS infrastructure
+#   api_designer            — not an HTTP API
+#   performance_engineer    — no frontend/browser performance concerns
+#   security_expert         — no code or credentials
+
+ai_personas:
+  enabled:
+    - documentation_expert
+    - technical_writer
+    - prompt_engineer
+    - architecture_reviewer
+    - git_specialist
+  disabled:
+    - test_engineer
+    - code_quality_analyst
+    - dependency_analyst
+    - typescript_reviewer
+    - async_performance_engineer
+    - devops_engineer
+    - ux_analyst
+    - accessibility_expert
+    - aws_serverless_engineer
+    - api_designer
+    - performance_engineer
+    - security_expert
+
+# ============================================================================
+# WORKFLOW EXECUTION CONFIGURATION
+# ============================================================================
+
+workflow:
+  settings:
+    auto_mode: false
+    parallel_execution: true
+    smart_execution: true        # Skip steps based on change detection
+    ml_optimize: false
+    multi_stage: false
+    auto_commit: false
+
+  steps:
+
+    # -------------------------------------------------------------------------
+    # PRE-PROCESSING
+    # -------------------------------------------------------------------------
+
+    - id: "00"
+      name: "Pre-Analysis"
+      file: "step_00_analyze.js"
+      description: "Detect project kind and analyze which spec documents changed"
+      phase: "analysis"
+      enabled: true
+      can_parallelize: false
+      dependencies: []
+
+    # -------------------------------------------------------------------------
+    # DOCUMENTATION (core pipeline — this is the entire product)
+    # -------------------------------------------------------------------------
+
+    - id: "0b"
+      name: "Bootstrap Documentation"
+      file: "step_0b_bootstrap_docs.js"
+      description: "Draft new spec documents for workflow steps that are not yet documented"
+      phase: "analysis"
+      enabled: true
+      can_parallelize: false
+      dependencies: ["00"]
+      ai_persona: "technical_writer"
+      optional: true              # Only when a step spec is missing
+
+    - id: "01"
+      name: "Documentation Updates"
+      file: "step_01_documentation.js"
+      description: "Update existing spec documents to reflect contract or step-kind changes"
+      phase: "analysis"
+      enabled: true
+      can_parallelize: true
+      dependencies: ["00"]
+      ai_persona: "documentation_expert"
+
+    - id: "02"
+      name: "Consistency Check"
+      file: "step_02_consistency.js"
+      description: "Validate cross-document coherence: shared terminology, step-kind labels, StepResult shapes"
+      phase: "analysis"
+      enabled: true
+      can_parallelize: true
+      dependencies: ["01"]
+      ai_persona: "documentation_expert"
+      # NOTE: consistency is high-value here — 27 spec docs must stay aligned
+      # with step_contract.md and ai_prompt_contract.md
+
+    - id: "02_5"
+      name: "Documentation Optimization"
+      file: "step_02_5_doc_optimize.js"
+      description: "Reduce redundancy and tighten language across spec documents"
+      phase: "analysis"
+      enabled: true
+      can_parallelize: true
+      dependencies: ["02"]
+      ai_persona: "technical_writer"
+
+    - id: "21"
+      name: "Doc Consolidation"
+      file: "step_21_doc_consolidation.js"
+      description: "Identify and merge overlapping content across spec documents"
+      phase: "analysis"
+      enabled: true
+      can_parallelize: true
+      dependencies: ["02_5"]
+      ai_persona: "technical_writer"
+      optional: true
+
+    - id: "03"
+      name: "Script References"
+      file: "step_03_script_refs.js"
+      description: "Validate cross-references and internal links between spec documents"
+      phase: "analysis"
+      enabled: true
+      can_parallelize: true
+      dependencies: ["02"]
+      ai_persona: "documentation_expert"
+
+    - id: "13"
+      name: "Markdown Linting"
+      file: "step_13_markdown_lint.js"
+      description: "Lint and fix markdown formatting across all docs/ spec files"
+      phase: "analysis"
+      enabled: true
+      can_parallelize: true
+      dependencies: ["01"]
+      ai_persona: "technical_writer"
+      # NOTE: all content is markdown — this step covers the entire codebase
+
+    # -------------------------------------------------------------------------
+    # SPEC QUALITY (replaces code/test quality for a docs-only repo)
+    # -------------------------------------------------------------------------
+
+    - id: "05"
+      name: "Directory Structure"
+      file: "step_05_directory.js"
+      description: "Validate that docs/ contains one spec file per workflow step"
+      phase: "validation"
+      enabled: true
+      can_parallelize: false
+      dependencies: ["00"]
+      ai_persona: "architecture_reviewer"
+
+    - id: "14"
+      name: "Prompt Engineering Review"
+      file: "step_14_prompt_engineer.js"
+      description: "Audit ai_prompt_contract.md and step_14_prompt_engineering.md for hygiene and completeness"
+      phase: "quality"
+      enabled: true
+      can_parallelize: true
+      dependencies: ["02"]
+      ai_persona: "prompt_engineer"
+      # NOTE: prompt engineering contract is a primary deliverable of this repo
+
+    # -------------------------------------------------------------------------
+    # FINALIZATION
+    # -------------------------------------------------------------------------
+
+    - id: "11"
+      name: "Context Analysis"
+      file: "step_11_context.js"
+      description: "Capture workflow context and execution metadata"
+      phase: "finalization"
+      enabled: true
+      can_parallelize: false
+      dependencies: ["14", "05"]
+
+    - id: "16"
+      name: "Version Update"
+      file: "step_16_version_update.js"
+      description: "Bump version when spec documents are added or materially revised"
+      phase: "finalization"
+      enabled: true
+      can_parallelize: false
+      dependencies: ["11"]
+      ai_persona: "git_specialist"
+
+    - id: "17"
+      name: "Workflow Summary"
+      file: "step_17_summary.js"
+      description: "Generate workflow execution summary report"
+      phase: "finalization"
+      enabled: true
+      can_parallelize: false
+      dependencies: ["16"]
+
+    - id: "0f"
+      name: "Commit Artifacts"
+      file: "step_0f_commit_artifacts.js"
+      description: "Commit .ai_workflow/ artifacts to git"
+      phase: "finalization"
+      enabled: true
+      can_parallelize: false
+      dependencies: ["17"]
+      ai_persona: "git_specialist"
+
+    - id: "12"
+      name: "Git Finalization"
+      file: "step_12_git_finalization.js"
+      description: "Generate conventional commit and finalize git state — FINAL STEP"
+      phase: "finalization"
+      enabled: true
+      can_parallelize: false
+      required: true
+      dependencies: ["0f"]
+      ai_persona: "git_specialist"
+
+    - id: "22"
+      name: "Accessibility Review"
+      file: "step_22.js"
+      description: "HTML/CSS accessibility and WCAG compliance audit"
+      phase: "quality"
+      enabled: false
+      reason: "Pure markdown specification — no HTML/CSS layer"
+      can_parallelize: true
+      dependencies: ["10"]
+      ai_persona: "accessibility_expert"
+
+    - id: "23"
+      name: "Performance Review"
+      file: "step_23.js"
+      description: "Frontend rendering and load performance review"
+      phase: "quality"
+      enabled: false
+      reason: "No source code — markdown specification only"
+      can_parallelize: true
+      dependencies: ["10"]
+      ai_persona: "performance_engineer"
+
+    # -------------------------------------------------------------------------
+    # DISABLED — no code, no tests, no package manager, no cloud
+    # -------------------------------------------------------------------------
+
+    - id: "04"
+      name: "Configuration Validation"
+      file: "step_04_config_validation.js"
+      description: "Validate configuration files (none present in this repo)"
+      phase: "validation"
+      enabled: false
+      dependencies: []
+      reason: "No configuration files — this is a documentation-only repository"
+
+    - id: "06"
+      name: "Test Review"
+      file: "step_06_test_review.js"
+      description: "Review test suite (no tests in this repo)"
+      phase: "testing"
+      enabled: false
+      dependencies: []
+      reason: "No test suite — documentation-only repository"
+
+    - id: "07"
+      name: "Test Generation"
+      file: "step_07_test_gen.js"
+      description: "Generate tests (no code to test)"
+      phase: "testing"
+      enabled: false
+      dependencies: []
+      reason: "No source code to test"
+
+    - id: "08"
+      name: "Test Execution"
+      file: "step_08_test_exec.js"
+      description: "Run test suite (no tests)"
+      phase: "testing"
+      enabled: false
+      dependencies: []
+      reason: "No test suite"
+
+    - id: "09"
+      name: "Dependency Analysis"
+      file: "step_09_dependencies.js"
+      description: "Audit package dependencies (no package manager)"
+      phase: "quality"
+      enabled: false
+      dependencies: []
+      reason: "No package.json or requirements.txt"
+
+    - id: "10"
+      name: "Code Quality"
+      file: "step_10_code_quality.js"
+      description: "Code quality review (no source code)"
+      phase: "quality"
+      enabled: false
+      dependencies: []
+      reason: "No source code"
+
+    - id: "15"
+      name: "UX Analysis"
+      file: "step_15_ux_analysis.js"
+      description: "UI/UX and accessibility analysis (no UI)"
+      phase: "quality"
+      enabled: false
+      dependencies: []
+      reason: "No UI/web frontend"
+
+    - id: "18"
+      name: "Debugging Analysis"
+      file: "step_18_debugging.js"
+      description: "AI-powered debugging analysis (no runtime code)"
+      phase: "quality"
+      enabled: false
+      dependencies: []
+      reason: "No source code to debug"
+
+    - id: "19"
+      name: "TypeScript Review"
+      file: "step_19_typescript_review.js"
+      description: "TypeScript type-safety review (no TypeScript)"
+      phase: "quality"
+      enabled: false
+      dependencies: []
+      reason: "No TypeScript source files"
+
+    - id: "20"
+      name: "Async Performance Review"
+      file: "step_20_async_perf_review.js"
+      description: "Async performance review (no code)"
+      phase: "quality"
+      enabled: false
+      dependencies: []
+      reason: "No source code"
+
+    - id: "11_5"
+      name: "AWS LBS Validation"
+      file: "step_11_5_aws_lbs_validation.js"
+      description: "AWS Location-Based Services infrastructure validation"
+      phase: "quality"
+      enabled: false
+      dependencies: []
+      reason: "No AWS infrastructure"
+
+    - id: "11_6"
+      name: "AWS Serverless Review"
+      file: "step_11_6_aws_serverless_review.js"
+      description: "AWS serverless deployment readiness review"
+      phase: "quality"
+      enabled: false
+      dependencies: []
+      reason: "No AWS infrastructure"
+
+  # Step execution phases for multi-stage pipeline
+  phases:
+    analysis:
+      description: "Spec document updates, consistency validation, and markdown quality"
+      steps: ["00", "0b", "01", "02", "02_5", "21", "03", "13"]
+
+    validation:
+      description: "Directory structure check"
+      steps: ["05"]
+
+    quality:
+      description: "Prompt engineering contract review and context capture"
+      steps: ["14", "11"]
+
+    finalization:
+      description: "Versioning, summary, artifact commit, git — ALWAYS RUNS LAST"
+      steps: ["16", "17", "0f", "12"]
