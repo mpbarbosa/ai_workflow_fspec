@@ -543,3 +543,23 @@ Files updated:
 [2026-04-20T01:02:09.702Z] Changes: 3 files
 [2026-04-20T01:02:09.702Z] Inferred commit type: docs(documentation)
 [2026-04-20T01:02:09.703Z] Staging all changes...
+[2026-04-20T01:02:09.744Z] Changes staged successfully
+[2026-04-20T01:02:09.744Z] Generating commit message...
+[2026-04-20T01:02:11.774Z] ✓ GitHub Copilot SDK initialized successfully
+[2026-04-20T01:02:11.774Z] Available Copilot models (13): claude-sonnet-4.6, claude-sonnet-4.5, claude-haiku-4.5, claude-opus-4.6, claude-opus-4.5, claude-sonnet-4, gpt-5.4, gpt-5.3-codex, gpt-5.2-codex, gpt-5.2, gpt-5.4-mini, gpt-5-mini, gpt-4.1
+[2026-04-20T01:02:11.774Z] [DEBUG] AI cache initialized: .ai_workflow/.ai_cache
+[2026-04-20T01:02:11.808Z] [DEBUG] Cache miss: 65ce2fdc...
+[2026-04-20T01:02:11.808Z] [DEBUG] Request Options: {"model":"gpt-4.1","temperature":0.7,"maxTokens":4000,"stream":false,"persona":"git_specialist","cache":true}
+[2026-04-20T01:02:11.808Z] [DEBUG] Persona: git_specialist
+[2026-04-20T01:02:11.808Z] [DEBUG] Model: gpt-4.1
+[2026-04-20T01:02:11.808Z] [AI] SDK call starting — persona: git_specialist, model: gpt-4.1, prompt_chars: 7308
+[2026-04-20T01:02:11.808Z] [DEBUG] Executing AI request (attempt 1/3)
+[2026-04-20T01:02:16.119Z] [AI] SDK call completed — persona: git_specialist, model: gpt-4.1, response_chars: 302, latency: 4311ms
+[2026-04-20T01:02:16.119Z] ✓ AI request completed successfully
+[2026-04-20T01:02:16.126Z] [DEBUG] Prompt logged to: 2026-04-20T01-02-16-126Z_0001_git_specialist.md
+[2026-04-20T01:02:16.130Z] [DEBUG] Response cached: 65ce2fdc...
+[2026-04-20T01:02:16.130Z] AI commit message generated
+[2026-04-20T01:02:16.130Z] Creating commit...
+[2026-04-20T01:02:16.150Z] Changes committed successfully
+[2026-04-20T01:02:16.150Z] Skipping git tag: no valid version found in package.json
+[2026-04-20T01:02:16.150Z] Pushing to origin/...
