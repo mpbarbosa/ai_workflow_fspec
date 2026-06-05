@@ -130,14 +130,18 @@ Step 19 injects actual TypeScript file content into the prompt, conforming to th
 [AI Prompt Contract §3](./ai_prompt_contract.md) and serving as its reference
 implementation:
 
-- Each file's content is read individually from disk. Unreadable files yield an empty
-  string; they are not treated as errors.
+- Each file's content is read individually from disk. Unreadable files are tracked as
+  unreadable prompt evidence; they are not treated as hard step failures.
 - Each non-empty content is wrapped with `buildFileContentBlock`.
 - The per-file budget is `MAX_CHARS_PER_FILE` (4,000 characters); content is
   truncated internally by the block builder.
 - Files are added until the cumulative total reaches `MAX_CHARS_TOTAL_CONTENTS`
   (30,000 characters); no further files are added once the budget is exhausted.
-- The resulting blocks are joined and labelled as a `**File Contents**` section.
+- Step 19 emits an `**Evidence Coverage**` section that classifies config and sampled
+  source files as fully visible, truncated, omitted due to prompt budget, or unreadable.
+- The resulting visible blocks are joined and labelled as a `**File Contents**` section.
+- When the evidence coverage is incomplete, the prompt explicitly requires inconclusive
+  wording instead of blanket "all other files are clean/type-safe" conclusions.
 
 ### 3.7 Prompt Assembly
 
@@ -167,12 +171,16 @@ joining the following sections in order:
 
 4. TypeScript files list: total count, sample size, and comma-separated sample file
    paths.
-5. File content blocks (§3.6).
-6. Approach guidance.
+5. Evidence coverage summary (§3.6).
+6. File content blocks (§3.6).
+7. Approach guidance.
+8. Evidence-handling rules that forbid unsupported clean-bill conclusions when sampled
+   files are truncated, omitted, or unreadable.
 
 **Fallback path (generic builder):** When the template does not match the primary
 structure, the generic YAML step prompt builder is used with `project_name`,
-`source_files`, and `file_count` as variables. File content blocks are appended.
+`source_files`, and `file_count` as variables. The evidence coverage summary, file
+content blocks, and evidence-handling rules are appended.
 
 ### 3.8 Cache Key
 

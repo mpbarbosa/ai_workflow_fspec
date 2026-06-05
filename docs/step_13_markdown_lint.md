@@ -47,8 +47,9 @@ Step 13 does not inject the raw content of Markdown files into the AI prompt. In
 injects a structured lint report — violation counts, rule codes, and affected file names —
 derived from the linter output. This is deliberate: the AI is asked to interpret linting
 statistics and recommend rule-level fixes, not to read or rewrite prose. The fallback
-prompt includes an explicit anti-hallucination guard: *"Only reference the files and rules
-listed above. Do not invent file paths or rule names not present in this data."*
+prompt includes explicit anti-hallucination guards: it limits the model to the visible
+files/rules and requires repo-wide tooling claims to stay *Unavailable from visible
+evidence* when style-guide files, editor config, hooks, or CI coverage are not shown.
 
 **AI skip when clean.** When the lint run produces no violations and no anti-patterns are
 detected, the AI phase is skipped entirely and the step returns the result immediately.
@@ -282,8 +283,10 @@ initialises successfully):
 6. **Build the AI prompt.** Load the `markdown_lint_prompt` template from the AI helpers
    YAML configuration and populate: `project_name`, `lint_report`, `current_branch`,
    `modified_md_count`. When the template is unavailable, fall back to a built-in
-   structured prompt that embeds all the same data and includes the explicit
-   anti-hallucination instruction.
+   structured prompt that embeds all the same data and preserves the same evidence
+   bounds: no invented file/rule mappings, no clean-pass claims from sparse summaries,
+   and no repo-wide `.editorconfig` / hook / CI recommendations unless the prompt data
+   actually shows that tooling state.
 
 7. **Execute via cache.** Cache key: `step_13|{fileCount}|{totalIssues}`.
    Persona: `technical_writer`.
